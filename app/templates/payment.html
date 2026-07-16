@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="fw-bold tracking-tight mb-1"><i class="fa-solid fa-credit-card text-accent me-2"></i>Cổng Thanh Toán & Quản Lý Trả Nợ</h1>
+        <p class="text-light-soft mb-0">Thanh toán định kỳ các khoản vay thông qua chuyển khoản VietQR hoặc thẻ Quốc tế</p>
+    </div>
+</div>
+
+{% if not approved_loans %}
+<div class="row">
+    <div class="col-12">
+        <div class="card-premium text-center py-5">
+            <div class="mb-3 text-accent" style="font-size: 3rem;">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <h3 class="text-white fw-bold mb-2">Chưa có khoản vay được duyệt</h3>
+            <p class="text-light-soft max-w-md mx-auto mb-4">
+                Hiện tại bạn không có khoản vay hoạt động nào được phê duyệt thành công để thực hiện thanh toán. 
+                Vui lòng nộp đơn đăng ký vay mới hoặc chờ quản trị viên phê duyệt hồ sơ của bạn.
+            </p>
+            <a href="{{ url_for('apply') }}" class="btn btn-accent rounded-pill px-4">
+                <i class="fa-solid fa-plus me-1"></i> Nộp hồ sơ vay ngay
+            </a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <!-- Cột bên trái: Chọn khoản vay và thông tin trả nợ -->
+    <div class="col-lg-5 mb-4">
+        <div class="card-premium h-100">
+            <h4 class="mb-4 text-accent"><i class="fa-solid fa-circle-question me-2"></i> 1. Chọn Khoản Vay Cần Trả</h4>
+            
+            <div class="mb-4">
+                <label for="loanSelect" class="form-label text-light-soft font-sm fw-semibold">Danh sách khoản vay được duyệt</label>
+                <select class="form-select form-select-premium" id="loanSelect">
+                    {% for loan in approved_loans %}
+                        <option value="{{ loan.id }}" 
+                                data-amount="{{ loan.approved_limit }}" 
+                                data-term="{{ loan.approved_term if loan.approved_term else loan.requested_term }}"
+                                data-rate="{{ loan.approved_interest_rate }}">
+                            Khoản vay #{{ loan.id }} - Hạn mức: {{ loan.approved_limit|format_vnd }} (Kỳ hạn: {{ loan.approved_term if loan.approved_term else loan.requested_term }}T)
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <hr class="border-secondary my-4">
+
+            <h4 class="mb-4 text-accent"><i class="fa-solid fa-money-bill-wave me-2"></i> Chi Tiết Kỳ Thanh Toán Tiếp Theo</h4>
+            
+            <div class="row g-3">
+                <div class="col-6">
+                    <span class="text-light-soft font-xs d-block">GỐC VÀ LÃI CẦN ĐÓNG</span>
+                    <strong class="fs-5 text-white" id="emiDisplay">0 VND</strong>
+                </div>
+                <div class="col-6">
+                    <span class="text-light-soft font-xs d-block">HẠN THANH TOÁN KỲ NÀY</span>
+                    <strong class="fs-6 text-warning" id="dueDateDisplay">28 hàng tháng</strong>
+                </div>
+                <div class="col-6">
+                    <span class="text-light-soft font-xs d-block">LÃI SUẤT NĂM</span>
+                    <strong class="fs-6 text-white" id="rateDisplay">0%</strong>
+                </div>
+                <div class="col-6">
+                    <span class="text-light-soft font-xs d-block">SỐ THÁNG TRẢ GÓP</span>
+                    <strong class="fs-6 text-white" id="termDisplay">0 tháng</strong>
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 bg-glass-alert rounded-16 border-accent-soft">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-warning mt-1"></i>
+                    <p class="font-xs text-light-soft mb-0">
+                        Hệ thống tự động gia hạn ngày đóng tiền vào ngày 28 mỗi tháng. Để tránh phát sinh phí trễ hạn và ảnh hưởng đến điểm tín dụng CIC, xin vui lòng hoàn tất giao dịch trước 17h00 của hạn thanh toán.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột bên phải: Cổng thanh toán (VietQR và Thẻ) -->
+    <div class="col-lg-7 mb-4">
+        <div class="card-premium">
+            <h4 class="mb-4 text-accent"><i class="fa-solid fa-wallet me-2"></i> 2. Chọn Phương Thức Thanh Toán</h4>
+            
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-pills gap-2 mb-4" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="btn btn-outline-accent active rounded-pill font-sm px-4" id="pills-qr-tab" data-bs-toggle="pill" data-bs-target="#pills-qr" type="button" role="tab" aria-controls="pills-qr" aria-selected="true">
+                        <i class="fa-solid fa-qrcode me-2"></i> Chuyển khoản VietQR
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="btn btn-outline-accent rounded-pill font-sm px-4" id="pills-card-tab" data-bs-toggle="pill" data-bs-target="#pills-card" type="button" role="tab" aria-controls="pills-card" aria-selected="false">
+                        <i class="fa-solid fa-credit-card me-2"></i> Cổng thẻ Quốc tế
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Contents -->
+            <div class="tab-content" id="pills-tabContent">
+                <!-- VietQR Tab -->
+                <div class="tab-pane fade show active" id="pills-qr" role="tabpanel" aria-labelledby="pills-qr-tab">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center mb-3 mb-md-0">
+                            <div class="p-3 bg-white rounded-20 d-inline-block shadow">
+                                <!-- Dynamic QR Code Container -->
+                                <img id="vietqrImage" src="" alt="VietQR Thanh Toán" class="img-fluid" style="max-height: 250px; min-height: 250px; border-radius: 8px;">
+                            </div>
+                            <div class="mt-2 text-light-soft font-xs">
+                                <i class="fa-solid fa-expand me-1"></i> Quét mã VietQR bằng bất kỳ App ngân hàng nào
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-white fw-bold mb-3">Thông Tin Chuyển Khoản</h5>
+                            <div class="mb-2">
+                                <span class="text-light-soft font-xs d-block">NGÂN HÀNG THỤ HƯỞNG</span>
+                                <strong class="font-sm text-white">Ngân hàng Ngoại thương Việt Nam (Vietcombank)</strong>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-light-soft font-xs d-block">SỐ TÀI KHOẢN THỤ HƯỞNG</span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <strong class="font-sm text-accent" id="bankAccount">999912345678</strong>
+                                    <button class="btn btn-sm btn-link p-0 text-decoration-none text-light-soft" onclick="navigator.clipboard.writeText('999912345678'); alert('Đã sao chép số tài khoản');">
+                                        <i class="fa-regular fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-light-soft font-xs d-block">TÊN NGƯỜI THỤ HƯỞNG</span>
+                                <strong class="font-sm text-white">SMART CREDIT DSS CORP</strong>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-light-soft font-xs d-block">SỐ TIỀN CẦN CHUYỂN</span>
+                                <strong class="font-sm text-success" id="qrAmountDisplay">0 VND</strong>
+                            </div>
+                            <div class="mb-3">
+                                <span class="text-light-soft font-xs d-block">NỘI DUNG CHUYỂN KHOẢN</span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <strong class="font-sm text-warning" id="qrDesc">PAY LOAN 1</strong>
+                                    <button class="btn btn-sm btn-link p-0 text-decoration-none text-light-soft" id="copyDescBtn" type="button">
+                                        <i class="fa-regular fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Form thực tế gửi dữ liệu lên DB -->
+                            <form action="" id="qrPaymentForm" method="POST">
+                                <input type="hidden" name="payment_method" value="VietQR">
+                                <input type="hidden" name="amount" id="qrAmountInput" value="0">
+                                <button type="submit" class="btn btn-accent w-100 rounded-pill font-sm py-2">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Xác nhận tôi đã chuyển khoản
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Payments Tab -->
+                <div class="tab-pane fade" id="pills-card" role="tabpanel" aria-labelledby="pills-card-tab">
+                    <form id="cardPaymentForm" method="POST" action="">
+                        <input type="hidden" name="payment_method" value="Visa/Mastercard">
+                        <input type="hidden" name="amount" id="cardAmountInput" value="0">
+                        
+                        <div class="mb-3">
+                            <label class="form-label text-light-soft font-xs fw-bold">CHỌN LOẠI THẺ</label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="cardType" id="visaRadio" checked>
+                                    <label class="form-check-label text-white font-sm" for="visaRadio">
+                                        <i class="fa-brands fa-cc-visa text-primary fs-4 me-1 align-middle"></i> Visa Card
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="cardType" id="masterRadio">
+                                    <label class="form-check-label text-white font-sm" for="masterRadio">
+                                        <i class="fa-brands fa-cc-mastercard text-warning fs-4 me-1 align-middle"></i> Mastercard
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="cardNumber" class="form-label text-light-soft font-xs fw-bold">SỐ THẺ</label>
+                            <input type="text" class="form-control form-control-premium" id="cardNumber" placeholder="4111 2222 3333 4444" required pattern="\d{16}" maxlength="16">
+                            <div class="form-text text-light-soft font-xs">Nhập 16 chữ số liền nhau</div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <label for="cardExpiry" class="form-label text-light-soft font-xs fw-bold">THỜI HẠN (MM/YY)</label>
+                                <input type="text" class="form-control form-control-premium" id="cardExpiry" placeholder="12/28" required pattern="\d{2}/\d{2}" maxlength="5">
+                            </div>
+                            <div class="col-6">
+                                <label for="cardCvv" class="form-label text-light-soft font-xs fw-bold">MÃ BẢO MẬT (CVV)</label>
+                                <input type="password" class="form-control form-control-premium" id="cardCvv" placeholder="***" required pattern="\d{3}" maxlength="3">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-accent w-100 rounded-pill font-sm py-2">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Xác thực & Thanh toán ngay
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lịch sử giao dịch thanh toán từ CSDL thực tế -->
+<div class="row">
+    <div class="col-12">
+        <div class="card-premium">
+            <h4 class="mb-4 text-accent"><i class="fa-solid fa-clock-rotate-left me-2"></i> Lịch Sử Đóng Tiền Trả Góp Thực Tế</h4>
+            <div class="table-responsive">
+                <table class="table table-dark table-premium align-middle font-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã Giao Dịch</th>
+                            <th>Mã Khoản Vay</th>
+                            <th>Ngày Thực Hiện</th>
+                            <th>Phương Thức</th>
+                            <th>Số Tiền Đóng</th>
+                            <th>Trạng Thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if repayment_logs %}
+                            {% for log in repayment_logs %}
+                                <tr>
+                                    <td class="text-white font-monospace">{{ log.transaction_code }}</td>
+                                    <td>Khoản vay #{{ log.loan_id }}</td>
+                                    <td>{{ log.payment_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td>{{ log.payment_method }}</td>
+                                    <td class="text-success fw-bold">{{ "{:,.0f}".format(log.amount_paid) }} VND</td>
+                                    <td><span class="badge bg-success-soft text-success border border-success-subtle py-1 px-2 font-xs">Thành công</span></td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-light-soft">Bạn chưa thực hiện bất kỳ giao dịch thanh toán nào qua cổng.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const loanSelect = document.getElementById("loanSelect");
+    
+    function updateDetails() {
+        const option = loanSelect.options[loanSelect.selectedIndex];
+        if (!option) return;
+
+        const amountMillion = parseFloat(option.getAttribute("data-amount"));
+        const termMonths = parseInt(option.getAttribute("data-term"));
+        const rateYear = parseFloat(option.getAttribute("data-rate"));
+        const loanId = option.value;
+
+        // Tính toán EMI thực tế
+        const r = (rateYear / 12) / 100;
+        let emi = 0;
+        if (r > 0) {
+            emi = (amountMillion * 1000000) * (r * Math.pow(1 + r, termMonths)) / (Math.pow(1 + r, termMonths) - 1);
+        } else {
+            emi = (amountMillion * 1000000) / termMonths;
+        }
+
+        const formatEmi = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(emi);
+        const cleanEmi = Math.round(emi);
+        
+        document.getElementById("emiDisplay").textContent = formatEmi;
+        document.getElementById("qrAmountDisplay").textContent = formatEmi;
+        document.getElementById("rateDisplay").textContent = rateYear.toFixed(2) + "% / năm";
+        document.getElementById("termDisplay").textContent = termMonths + " tháng";
+        document.getElementById("qrDesc").textContent = "PAY LOAN " + loanId;
+
+        // Thiết lập động địa chỉ POST & Số tiền trả
+        const qrForm = document.getElementById("qrPaymentForm");
+        const cardForm = document.getElementById("cardPaymentForm");
+        if (qrForm) {
+            qrForm.action = `/payment/pay/${loanId}`;
+            document.getElementById("qrAmountInput").value = cleanEmi;
+        }
+        if (cardForm) {
+            cardForm.action = `/payment/pay/${loanId}`;
+            document.getElementById("cardAmountInput").value = cleanEmi;
+        }
+
+        // Gọi VietQR API chuyển khoản ngân hàng động (Tính năng 8)
+        const description = encodeURIComponent("PAY LOAN " + loanId);
+        const qrUrl = `https://img.vietqr.io/image/VCB-999912345678-compact2.png?amount=${cleanEmi}&addInfo=${description}&accountName=SMART%20CREDIT%20DSS%20CORP`;
+        document.getElementById("vietqrImage").src = qrUrl;
+    }
+
+    if (loanSelect) {
+        loanSelect.addEventListener("change", updateDetails);
+        updateDetails(); 
+    }
+
+    // Sao chép nội dung chuyển khoản
+    const copyDescBtn = document.getElementById("copyDescBtn");
+    if(copyDescBtn) {
+        copyDescBtn.addEventListener("click", function() {
+            const desc = document.getElementById("qrDesc").textContent;
+            navigator.clipboard.writeText(desc);
+            alert("Đã sao chép nội dung chuyển khoản: " + desc);
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

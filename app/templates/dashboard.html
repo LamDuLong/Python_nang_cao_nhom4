@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="fw-bold tracking-tight mb-1"><i class="fa-solid fa-gauge-high text-accent me-2"></i>Dashboard Khách Hàng</h1>
+                <p class="text-light-soft mb-0">Quản lý khoản vay, phân tích rủi ro tín dụng và kế hoạch trả nợ cá nhân</p>
+            </div>
+            <div>
+                <a href="{{ url_for('apply') }}" class="btn btn-accent rounded-pill px-4">
+                    <i class="fa-solid fa-paper-plane me-1"></i> Đăng ký vay mới
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if active_loans_info %}
+<div class="row mb-4">
+    <div class="col-12">
+        {% for loan in active_loans_info %}
+            {% if not loan.paid_this_month %}
+                <div class="alert alert-warning border border-warning-subtle bg-glass-alert shadow-sm d-flex align-items-center justify-content-between p-3 rounded-4 mb-2" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="fa-solid fa-triangle-exclamation text-warning fs-4 me-3"></i>
+                        <div>
+                            <strong class="text-white">CẢNH BÁO ĐÁO HẠN NỢ:</strong>
+                             <span class="text-light-soft ms-1">
+                                Khoản vay <strong>#{{ loan.display_code }}</strong> (Mục đích: {{ loan.loan_purpose_str }}) sẽ đến hạn thanh toán định kỳ vào ngày <strong>{{ loan.next_due_date }}</strong>. 
+                                Số tiền cần đóng tháng này: <strong class="text-accent">{{ "{:,.0f}".format(loan.emi) }} VND</strong>.
+                            </span>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('payment') }}" class="btn btn-accent btn-sm rounded-pill px-4">
+                        <i class="fa-solid fa-credit-card me-1"></i> Thanh toán ngay
+                    </a>
+                </div>
+            {% else %}
+                <div class="alert alert-success border border-success-subtle bg-glass shadow-sm d-flex align-items-center p-3 rounded-4 mb-2" role="alert">
+                    <i class="fa-solid fa-circle-check text-success fs-4 me-3"></i>
+                    <div>
+                        <strong class="text-white">THÔNG BÁO KỲ HẠN:</strong>
+                         <span class="text-light-soft ms-1">
+                            Khoản vay <strong>#{{ loan.display_code }}</strong> đã hoàn tất đóng tiền định kỳ kỳ này. Cảm ơn bạn đã duy trì lịch sử tín dụng sạch!
+                        </span>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <!-- Left Column: Profile Info & Credit Score -->
+    <div class="col-lg-4 mb-4">
+        <!-- Profile Card -->
+        <div class="card-premium mb-4">
+            <h4 class="mb-4 text-accent"><i class="fa-solid fa-address-card me-2"></i> Hồ Sơ Cá Nhân</h4>
+            {% if profile %}
+                <div class="mb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-light-soft font-xs d-block">HỌ VÀ TÊN</span>
+                        <strong class="fs-5 text-white">{{ profile.full_name }}</strong>
+                    </div>
+                    {% if profile.vip_tier == 'Diamond' %}
+                        <span class="badge font-xs px-2 py-1" style="background: rgba(34, 211, 238, 0.12) !important; color: #22d3ee !important; border: 1px solid rgba(34, 211, 238, 0.25) !important;"><i class="fa-solid fa-gem me-1" style="color: #22d3ee;"></i> Diamond</span>
+                    {% elif profile.vip_tier == 'Gold' %}
+                        <span class="badge font-xs px-2 py-1" style="background: rgba(245, 158, 11, 0.12) !important; color: #fbbf24 !important; border: 1px solid rgba(245, 158, 11, 0.25) !important;"><i class="fa-solid fa-crown me-1" style="color: #fbbf24;"></i> Gold</span>
+                    {% elif profile.vip_tier == 'Silver' %}
+                        <span class="badge font-xs px-2 py-1" style="background: rgba(203, 213, 225, 0.12) !important; color: #cbd5e1 !important; border: 1px solid rgba(203, 213, 225, 0.25) !important;"><i class="fa-solid fa-medal me-1" style="color: #cbd5e1;"></i> Silver</span>
+                    {% else %}
+                        <span class="badge font-xs px-2 py-1" style="background: rgba(180, 83, 9, 0.12) !important; color: #d97706 !important; border: 1px solid rgba(180, 83, 9, 0.25) !important;"><i class="fa-solid fa-award me-1" style="color: #d97706;"></i> Bronze</span>
+                    {% endif %}
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <span class="text-light-soft font-xs d-block">TUỔI</span>
+                        <strong class="fs-6 text-white">{{ profile.age }} tuổi</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-light-soft font-xs d-block">VIỆC LÀM</span>
+                        <strong class="fs-6 text-accent">{{ profile.employment_status_str }}</strong>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <span class="text-light-soft font-xs d-block">THU NHẬP THÁNG</span>
+                        <strong class="fs-6 text-success">{{ profile.monthly_income }} Tr VND</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-light-soft font-xs d-block">TIỀN TIẾT KIỆM</span>
+                        <strong class="fs-6 text-success">{{ profile.savings_balance }} Tr VND</strong>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <span class="text-light-soft font-xs d-block">HỌC VẤN</span>
+                        <strong class="fs-6 text-white">{{ profile.education_level_str }}</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-light-soft font-xs d-block">NHÀ Ở</span>
+                        <strong class="fs-6 text-white">{{ profile.housing_status_str }}</strong>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{{ url_for('apply') }}" class="btn btn-outline-accent btn-sm rounded-pill w-100 py-2">
+                        <i class="fa-solid fa-user-pen me-1"></i> Cập nhật thông tin & Vay lại
+                    </a>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fa-solid fa-user-slash text-light-soft fs-1 mb-3"></i>
+                    <p class="text-light-soft mb-4">Bạn chưa tạo hồ sơ tài chính nào trong hệ thống.</p>
+                    <a href="{{ url_for('apply') }}" class="btn btn-accent rounded-pill px-4">
+                        Tạo hồ sơ vay ngay <i class="fa-solid fa-chevron-right ms-1"></i>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Credit Score Analyzer Card (Tính năng 1) -->
+        {% if profile %}
+        <div class="card-premium">
+            <h4 class="mb-4 text-accent"><i class="fa-solid fa-gauge-high me-2"></i> Điểm Tín Dụng FICO</h4>
+            
+            <div class="text-center mb-4 position-relative">
+                <!-- Circular Score Indicator -->
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle border border-{{ health_class }} shadow" 
+                     style="width: 140px; height: 140px; background: rgba(255, 255, 255, 0.02); border-width: 4px !important; border-style: double !important;">
+                    <div class="text-center">
+                        <span class="fs-1 fw-extrabold text-white d-block" style="line-height: 1; letter-spacing: -1px;">{{ credit_score }}</span>
+                        <small class="text-{{ health_class }} font-xs fw-bold">{{ health_status }}</small>
+                    </div>
+                </div>
+            </div>
+            
+            <h6 class="text-white fw-bold mb-3"><i class="fa-solid fa-circle-info me-2 text-accent"></i> Khuyến Nghị Tăng Hạn Mức:</h6>
+            <ul class="list-unstyled font-xs text-light-soft mb-0" style="padding-left: 0;">
+                {% for rec in recommendations %}
+                    <li class="mb-2 d-flex align-items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-{{ health_class }} mt-1"></i>
+                        <span>{{ rec }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Right Column: Latest Application Result & AI Agent Report -->
+    <div class="col-lg-8 mb-4">
+        <!-- Latest Application Result -->
+        <div class="card-premium mb-4 h-100">
+            <h4 class="mb-4 text-accent"><i class="fa-solid fa-square-poll-vertical me-2"></i> Kết Quả Đơn Đăng Ký Mới Nhất {% if latest_app %}(Mã hồ sơ: #{{ latest_app.display_code }}){% endif %}</h4>
+            {% if latest_app %}
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4 text-center border-end border-secondary-subtle">
+                        <span class="text-light-soft font-xs d-block mb-1">RỦI RO NỢ XẤU (AI/ML)</span>
+                        <h3 class="fw-bold {% if latest_app.default_probability > 0.3 %}text-danger{% else %}text-info{% endif %}">
+                            {{ (latest_app.default_probability * 100)|round(1) }}%
+                        </h3>
+                    </div>
+                    <div class="col-sm-4 text-center border-end border-secondary-subtle">
+                        <span class="text-light-soft font-xs d-block mb-1">QUYẾT ĐỊNH HỆ THỐNG</span>
+                        {% if latest_app.status == 'Approved' %}
+                            <span class="badge bg-success-soft text-success border border-success-subtle py-1 px-3 rounded-pill fw-semibold font-sm">
+                                <i class="fa-solid fa-circle-check me-1"></i> Approved
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger-soft text-danger border border-danger-subtle py-1 px-3 rounded-pill fw-semibold font-sm">
+                                <i class="fa-solid fa-circle-xmark me-1"></i> Rejected
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-4 text-center">
+                        <span class="text-light-soft font-xs d-block mb-1">HẠN MỨC ĐỀ XUẤT TỐI ĐA</span>
+                        <h3 class="fw-bold text-success">{{ latest_app.approved_limit|format_vnd }}</h3>
+                    </div>
+                </div>
+                
+                <!-- Approved parameters detailed -->
+                {% if latest_app.status == 'Approved' %}
+                    <div class="p-3 bg-glass rounded-15 mb-4 border border-secondary-subtle">
+                        <div class="row font-sm text-white text-center">
+                            <div class="col-4 border-end border-secondary-subtle">
+                                <span class="text-light-soft font-xs d-block">Lãi suất đề xuất</span>
+                                <strong class="text-accent">{{ latest_app.approved_interest_rate }}% / năm</strong>
+                            </div>
+                            <div class="col-4 border-end border-secondary-subtle">
+                                <span class="text-light-soft font-xs d-block">Kỳ hạn tối ưu</span>
+                                <strong>{{ latest_app.approved_term }} tháng</strong>
+                            </div>
+                            <div class="col-4">
+                                <span class="text-light-soft font-xs d-block">Ngày thẩm định</span>
+                                <strong>{{ latest_app.created_at.strftime('%d/%m/%Y') }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- AI Advisor Explanation -->
+                <div class="mt-4">
+                    <div class="card-premium p-4 border border-accent-subtle bg-glass-card shadow-lg" style="border-left: 4px solid var(--accent-color) !important;">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-accent-soft p-2 rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                <i class="fa-solid fa-user-tie text-accent fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-white fw-bold mb-0">Thư Tư Vấn & Hỗ Trợ Khách Hàng</h5>
+                                <span class="text-light-soft font-xxs">Được soạn thảo tự động bởi Trợ lý Cố vấn Tài chính AI Smart Credit</span>
+                            </div>
+                        </div>
+                        <div class="ai-advisor-text-raw" style="display: none;">{{ latest_app.ai_advisor_text }}</div>
+                        <div class="ai-advisor-text-formatted text-light-soft font-sm" style="max-height: 450px; overflow-y: auto; line-height: 1.7;">
+                            <!-- Will be formatted on load -->
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                document.addEventListener("DOMContentLoaded", function() {
+                    const rawEl = document.querySelector(".ai-advisor-text-raw");
+                    const formattedEl = document.querySelector(".ai-advisor-text-formatted");
+                    if (rawEl && formattedEl) {
+                        formattedEl.innerHTML = formatChatResponse(rawEl.textContent);
+                    }
+                });
+                </script>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fa-solid fa-file-invoice-dollar text-light-soft fs-1 mb-3"></i>
+                    <p class="text-light-soft mb-0">Bạn chưa nộp bất kỳ đơn đăng ký khoản vay nào.</p>
+                    <p class="text-light-soft font-xs">Sau khi nộp đơn, mô hình ML & Generative AI sẽ tự động phân tích và hiển thị kết quả tại đây.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Row: Historical Table -->
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card-premium">
+            <h4 class="mb-4 text-accent"><i class="fa-solid fa-clock-history me-2"></i> Lịch Sử Tất Cả Yêu Cầu Vay Vốn</h4>
+            <div class="table-responsive">
+                <table class="table table-dark table-premium align-middle font-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã Đơn</th>
+                            <th>Ngày nộp</th>
+                            <th>Mục đích</th>
+                            <th>Số tiền vay</th>
+                            <th>Kỳ hạn</th>
+                            <th>Chỉ số rủi ro ML</th>
+                            <th>Định mức duyệt / Lãi suất</th>
+                            <th>Trạng Thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if profile and profile.applications %}
+                            {% for app in profile.applications|sort(attribute='created_at', reverse=True) %}
+                                <tr>
+                                    <td class="fw-bold">#{{ app.display_code }}</td>
+                                    <td>{{ app.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td><span class="badge bg-glass border border-secondary-subtle text-accent">{{ app.loan_purpose_str }}</span></td>
+                                    <td class="text-white fw-bold">{{ app.requested_amount }} Tr</td>
+                                    <td>{{ app.requested_term }} tháng</td>
+                                    <td class="{% if app.default_probability > 0.3 %}text-danger{% else %}text-info{% endif %} fw-medium">
+                                        {{ (app.default_probability * 100)|round(1) }}%
+                                    </td>
+                                    <td>
+                                        {% if app.status == 'Approved' %}
+                                            <span class="text-success fw-bold">{{ app.approved_limit|format_vnd }}</span>
+                                            <div class="text-accent font-xs">LS: {{ app.approved_interest_rate }}%/năm</div>
+                                            <div class="text-light-soft font-xs">Duyệt: {{ app.approved_term or app.requested_term }} th</div>
+                                        {% else %}
+                                            <span class="text-light-soft">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if app.status == 'Approved' %}
+                                            <span class="badge bg-success-soft text-success font-xs border border-success-subtle py-1 px-2 rounded-pill">Approved</span>
+                                            {% if app.document_verified %}
+                                                <div class="text-success font-xxs mt-1 fw-bold"><i class="fa-solid fa-circle-check"></i> Hồ sơ gốc đã duyệt</div>
+                                            {% else %}
+                                                <div class="text-warning font-xxs mt-1"><i class="fa-solid fa-circle-notch fa-spin"></i> Chờ duyệt hồ sơ gốc</div>
+                                            {% endif %}
+                                        {% elif app.status == 'Rejected' %}
+                                            <span class="badge bg-danger-soft text-danger font-xs border border-danger-subtle py-1 px-2 rounded-pill">Rejected</span>
+                                            {% if app.rejection_reason %}
+                                                <div class="text-danger font-xxs mt-1" style="max-width: 140px; white-space: normal; line-height: 1.2;" title="{{ app.rejection_reason }}"><strong>Lý do:</strong> {{ app.rejection_reason }}</div>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="badge bg-warning-soft text-warning font-xs border border-warning-subtle py-1 px-2 rounded-pill">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                                            {% if app.status == 'Approved' %}
+                                                <a href="{{ url_for('simulator', amount=app.approved_limit, rate=app.approved_interest_rate, term=app.approved_term or app.requested_term) }}" 
+                                                   class="btn btn-outline-accent btn-sm rounded-pill font-xs px-2" title="Lập Kế Hoạch Trả Nợ">
+                                                    <i class="fa-solid fa-calculator"></i>
+                                                </a>
+                                                <!-- Download/Print Contract (Tính năng 2) -->
+                                                <a href="{{ url_for('print_contract', loan_id=app.id) }}" target="_blank"
+                                                   class="btn btn-outline-success btn-sm rounded-pill font-xs px-2" title="In Hợp Đồng Vay">
+                                                    <i class="fa-solid fa-file-contract"></i> Hợp Đồng
+                                                </a>
+                                                <!-- Download PDF Report (Tính năng 2 mới) -->
+                                                <a href="{{ url_for('download_pdf', loan_id=app.id) }}" 
+                                                   class="btn btn-outline-info btn-sm rounded-pill font-xs px-2" title="Tải Báo Cáo Thẩm Định PDF">
+                                                    <i class="fa-solid fa-file-pdf"></i> Tải PDF
+                                                </a>
+                                            {% elif app.status == 'Rejected' %}
+                                                <!-- Download PDF Rejection Report -->
+                                                <a href="{{ url_for('download_pdf', loan_id=app.id) }}" 
+                                                   class="btn btn-outline-info btn-sm rounded-pill font-xs px-2" title="Tải Báo Cáo Thẩm Định PDF">
+                                                    <i class="fa-solid fa-file-pdf"></i> Tải PDF
+                                                </a>
+                                            {% endif %}
+
+                                            {% if app.status != 'Pending' %}
+                                                {% if not app.rating %}
+                                                    <button type="button" class="btn btn-outline-warning btn-sm rounded-pill font-xs px-2" 
+                                                            data-bs-toggle="modal" data-bs-target="#feedbackModal{{ app.id }}" title="Gửi Đánh Giá">
+                                                        <i class="fa-solid fa-star"></i> Đánh giá
+                                                    </button>
+                                                {% else %}
+                                                    <div class="text-warning font-xs" title="Đánh giá của bạn: {{ app.rating }} sao">
+                                                        {% for idx in range(app.rating) %}
+                                                            <i class="fa-solid fa-star text-warning"></i>
+                                                        {% endfor %}
+                                                    </div>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-light-soft font-xs">Đang chờ duyệt</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-light-soft">Bạn chưa nộp bất kỳ đơn đăng ký vay nào.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Feedback Modals - đặt ngoài bảng để tránh lỗi đơ trang -->
+{% if profile and profile.applications %}
+    {% for app in profile.applications|sort(attribute='created_at', reverse=True) %}
+        {% if app.status != 'Pending' and not app.rating %}
+        <div class="modal fade" id="feedbackModal{{ app.id }}" tabindex="-1" aria-labelledby="feedbackModalLabel{{ app.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-glass-dark border border-secondary-subtle">
+                    <div class="modal-header border-bottom-0 pb-0">
+                        <h5 class="modal-title text-accent" id="feedbackModalLabel{{ app.id }}"><i class="fa-solid fa-star me-2"></i>Đánh giá dịch vụ</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form action="{{ url_for('submit_feedback', app_id=app.id) }}" method="POST">
+                        <div class="modal-body">
+                            <p class="text-light-soft font-xs">Cảm ơn bạn đã sử dụng dịch vụ của Smart Credit DSS. Vui lòng gửi đánh giá để giúp chúng tôi cải thiện dịch vụ tốt hơn.</p>
+                            
+                            <!-- Rating Stars -->
+                            <div class="mb-3 text-center">
+                                <label class="form-label text-white d-block mb-2 font-sm fw-medium">Chọn số sao đánh giá:</label>
+                                <div class="d-flex justify-content-center gap-3">
+                                    {% for num in range(1, 6) %}
+                                        <div class="form-check form-check-inline m-0">
+                                            <input class="form-check-input d-none star-radio" type="radio" name="rating" id="star_{{ app.id }}_{{ num }}" value="{{ num }}" required>
+                                            <label class="form-check-label star-label cursor-pointer" for="star_{{ app.id }}_{{ num }}" style="font-size: 1.5rem; color: #475569;">
+                                                <i class="fa-solid fa-star"></i>
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Comment Text -->
+                            <div class="mb-3">
+                                <label class="form-label text-white font-xs fw-medium">Nhận xét của bạn (Không bắt buộc):</label>
+                                <textarea name="feedback_text" class="form-control form-control-premium font-sm" rows="3" placeholder="Chia sẻ cảm nhận của bạn..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-top-0 pt-0">
+                            <button type="button" class="btn btn-secondary rounded-pill font-sm px-3" data-bs-dismiss="modal">Đóng</button>
+                            <button type="submit" class="btn btn-accent rounded-pill font-sm px-4">Gửi đánh giá</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Xử lý click chọn sao đánh giá
+    document.querySelectorAll(".star-radio").forEach(radio => {
+        radio.addEventListener("change", function() {
+            const currentVal = parseInt(this.value);
+            const parent = this.closest(".d-flex");
+            const labels = parent.querySelectorAll(".star-label");
+            labels.forEach((label, idx) => {
+                if (idx < currentVal) {
+                    label.style.color = "#f59e0b"; // Yellow
+                } else {
+                    label.style.color = "#475569"; // Gray
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

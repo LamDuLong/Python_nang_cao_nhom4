@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hợp Đồng Tín Dụng Cá Nhân - #{{ loan.display_code }}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            background-color: #f8f9fa;
+            color: #212529;
+            padding: 40px 20px;
+        }
+        .contract-container {
+            background-color: #ffffff;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 50px 70px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #dee2e6;
+            position: relative;
+        }
+        .header-title {
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .header-sub {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .decor-line {
+            width: 150px;
+            height: 2px;
+            background-color: #212529;
+            margin: 0 auto 30px auto;
+        }
+        .section-title {
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .seal-container {
+            position: relative;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        /* Custom Red Seal Stamp using CSS */
+        .red-seal {
+            width: 120px;
+            height: 120px;
+            border: 3px double #d90429;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d90429;
+            font-family: Arial, sans-serif;
+            font-size: 8px;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            position: relative;
+            transform: rotate(-5deg);
+            opacity: 0.85;
+            background: transparent;
+        }
+        .red-seal-text-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            animation: rotate 10s linear infinite;
+        }
+        .red-seal::before {
+            content: "★ SMART CREDIT ★";
+            position: absolute;
+            font-size: 8px;
+            top: 25%;
+        }
+        .red-seal::after {
+            content: "ĐÃ PHÊ DUYỆT";
+            position: absolute;
+            font-size: 11px;
+            font-weight: 900;
+            top: 48%;
+            border: 1px solid #d90429;
+            padding: 1px 4px;
+            letter-spacing: 0.5px;
+        }
+        .red-seal-inner {
+            font-size: 7px;
+            margin-top: 45px;
+            letter-spacing: 0.3px;
+        }
+        @media print {
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+            .contract-container {
+                box-shadow: none;
+                border: none;
+                padding: 20px 40px;
+            }
+            .d-print-none {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container text-center d-print-none mb-4">
+    <button class="btn btn-dark rounded-pill px-4 me-2" onclick="window.print()">
+        <i class="fa-solid fa-print me-1"></i> In Hợp Đồng Hợp Lệ
+    </button>
+    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="window.close()">
+        <i class="fa-solid fa-circle-xmark me-1"></i> Đóng Cửa Sổ
+    </button>
+</div>
+
+<div class="contract-container">
+    <!-- Quốc hiệu & Tiêu ngữ -->
+    <div class="header-title fs-5">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+    <div class="header-title fs-6 text-normal" style="font-weight: normal; text-transform: none;">Độc lập - Tự do - Hạnh phúc</div>
+    <div class="decor-line"></div>
+
+    <!-- Tên hợp đồng -->
+    <div class="text-center my-4">
+        <h3 class="fw-bold uppercase">HỢP ĐỒNG CHO VAY TIÊU DÙNG CÁ NHÂN</h3>
+        <p class="font-italic">Số định danh hồ sơ: {{ loan.display_code }}/SMARTCREDIT-DSS</p>
+    </div>
+
+    <p class="mb-4">Hôm nay, ngày {{ loan.created_at.strftime('%d') }} tháng {{ loan.created_at.strftime('%m') }} năm {{ loan.created_at.strftime('%Y') }}, tại hệ thống số hóa Smart Credit DSS, các bên gồm:</p>
+
+    <!-- Bên cho vay -->
+    <div class="section-title">Bên cho vay (Bên A): HỆ THỐNG TÍN DỤNG THÔNG MINH SMART CREDIT DSS</div>
+    <table class="table table-borderless table-sm mb-3">
+        <tr>
+            <td style="width: 25%;">Trụ sở chính:</td>
+            <td>Tòa nhà Tài chính Công nghệ cao, Thành phố Hồ Chí Minh, Việt Nam</td>
+        </tr>
+        <tr>
+            <td>Đại diện pháp lý:</td>
+            <td>Ban Thẩm định Tín dụng & Quản trị Rủi ro Smart Credit DSS</td>
+        </tr>
+        <tr>
+            <td>Chức năng:</td>
+            <td>Hỗ trợ quyết định tín dụng số hóa tự động áp dụng Học máy (ML) & Generative AI</td>
+        </tr>
+    </table>
+
+    <!-- Bên vay -->
+    <div class="section-title">Bên vay (Bên B): KHÁCH HÀNG THÀNH VIÊN</div>
+    <table class="table table-borderless table-sm mb-3">
+        <tr>
+            <td style="width: 25%;">Họ và tên:</td>
+            <td class="fw-bold">{{ profile.full_name }}</td>
+        </tr>
+        <tr>
+            <td>Độ tuổi:</td>
+            <td>{{ profile.age }} tuổi</td>
+        </tr>
+        <tr>
+            <td>Trạng thái lao động:</td>
+            <td>{{ profile.employment_status_str }}</td>
+        </tr>
+        <tr>
+            <td>Thu nhập hàng tháng:</td>
+            <td class="fw-bold text-success">{{ "{:,.0f}".format(profile.monthly_income * 1000000) }} VND</td>
+        </tr>
+        <tr>
+            <td>Trình độ học vấn:</td>
+            <td>{{ profile.education_level_str }}</td>
+        </tr>
+    </table>
+
+    <p>Sau khi tự nguyện đàm phán và dựa trên quyết định thẩm định rủi ro tự động của hệ thống DSS, hai bên thống nhất ký kết hợp đồng cho vay tiêu dùng với các điều khoản chi tiết như sau:</p>
+
+    <!-- Điều khoản vay -->
+    <div class="section-title">ĐIỀU 1: THÔNG TIN KHOẢN VAY VÀ PHƯƠNG THỨC GIẢI NGÂN</div>
+    <table class="table table-bordered table-sm mb-3">
+        <tr>
+            <td style="width: 40%;" class="bg-light fw-bold">Tổng hạn mức cho vay giải ngân:</td>
+            <td class="fw-bold">{{ "{:,.0f}".format(loan.approved_limit * 1000000) }} VND (Chữ: {{ "{:.1f}".format(loan.approved_limit) }} triệu đồng)</td>
+        </tr>
+        <tr>
+            <td class="bg-light fw-bold">Lãi suất áp dụng cố định:</td>
+            <td><strong class="text-danger">{{ loan.approved_interest_rate }}% / năm</strong> (tương ứng khoảng {{ "{:.3f}".format(loan.approved_interest_rate / 12) }}% / tháng)</td>
+        </tr>
+        <tr>
+            <td class="bg-light fw-bold">Kỳ hạn vay trả góp:</td>
+            <td><strong>{{ term }} tháng</strong> kể từ ngày ký kết hợp đồng.</td>
+        </tr>
+        <tr>
+            <td class="bg-light fw-bold">Số tiền gốc và lãi trả góp hàng tháng (EMI):</td>
+            <td class="fw-bold text-primary">{{ "{:,.0f}".format(emi) }} VND / tháng</td>
+        </tr>
+    </table>
+
+    <div class="section-title">ĐIỀU 2: PHƯƠNG THỨC THANH TOÁN VÀ PHÍ PHẠT</div>
+    <ul>
+        <li>Bên B thực hiện trả góp gốc và lãi hàng tháng định kỳ vào <strong>ngày 28 hàng tháng</strong> thông qua Cổng thanh toán (VietQR hoặc Thẻ thanh toán tích hợp sẵn trên hệ thống).</li>
+        <li>Trong trường hợp chậm trễ đóng tiền trả góp, Bên B chịu phí phạt quá hạn tính bằng 150% lãi suất cơ bản nhân với số ngày quá hạn, và lịch sử tín dụng xấu sẽ được cập nhật lên cổng thông tin CIC.</li>
+    </ul>
+
+    <div class="section-title">ĐIỀU 3: CAM KẾT VÀ KÝ TÊN</div>
+    <p>Hai bên xác nhận đã hiểu rõ các quyền lợi và nghĩa vụ quy định trong hợp đồng vay tiêu dùng này. Hợp đồng có hiệu lực pháp lý ngay sau khi hệ thống phê duyệt thành công.</p>
+
+    <!-- Chữ ký bên -->
+    <div class="row mt-5 text-center">
+        <div class="col-6">
+            <div class="fw-bold">ĐẠI DIỆN BÊN A (CHO VAY)</div>
+            <div class="text-muted font-italic font-xs mb-2">Đại diện ký số hệ thống Smart Credit</div>
+            
+            <!-- Stamp Seal -->
+            <div class="seal-container">
+                <div class="red-seal">
+                    <div class="red-seal-inner">
+                        DSS DECISION DEPT
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="fw-bold">ĐẠI DIỆN BÊN B (NGƯỜI VAY)</div>
+            <div class="text-muted font-italic font-xs mb-5">Đã ký xác nhận điện tử</div>
+            <div class="fw-bold text-dark mt-4" style="text-decoration: underline;">{{ profile.full_name }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Print utility logic -->
+<script>
+    window.onload = function() {
+        // Tự động căn chỉnh khi in
+    }
+</script>
+</body>
+</html>

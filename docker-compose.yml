@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # 1. Container Cơ sở dữ liệu MySQL
+  db:
+    image: mysql:8.0
+    container_name: credit_dss_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: credit_dss
+      MYSQL_ROOT_PASSWORD: adminrootpassword
+      MYSQL_USER: credit_user
+      MYSQL_PASSWORD: credit_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # 2. Container Ứng dụng Web Flask + ML
+  web:
+    build: .
+    container_name: credit_dss_web
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=credit_user
+      - DB_PASSWORD=credit_password
+      - DB_NAME=credit_dss
+      - SECRET_KEY=credit-dss-secret-key-147258369
+      # Bạn có thể điền Gemini API Key tại đây nếu muốn chạy trợ lý AI trong Docker:
+      # - GEMINI_API_KEY=your_gemini_api_key_here
+    depends_on:
+      - db
+
+volumes:
+  db_data:

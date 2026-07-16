@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-5">
+    <div class="col-md-5">
+        <div class="card-premium">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-user-plus text-accent fs-1 mb-2"></i>
+                <h2 class="fw-bold">Đăng Ký Tài Khoản</h2>
+                <p class="text-light-soft font-sm">Đăng ký tài khoản để gửi hồ sơ và nhận đánh giá từ AI</p>
+            </div>
+            
+            <form action="{{ url_for('register') }}" method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label font-sm text-light-soft">Tên đăng nhập</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-glass border-secondary-subtle"><i class="fa-regular fa-user text-accent"></i></span>
+                        <input type="text" class="form-control form-control-premium" id="username" name="username" placeholder="Chọn tên đăng nhập" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="email" class="form-label font-sm text-light-soft">Địa chỉ Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-glass border-secondary-subtle"><i class="fa-regular fa-envelope text-accent"></i></span>
+                        <input type="email" class="form-control form-control-premium" id="email" name="email" placeholder="example@gmail.com" required>
+                    </div>
+                    <div class="form-text text-light-soft font-xs">Chúng tôi sẽ gửi kết quả phê duyệt và lời khuyên tài chính qua Email này.</div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label font-sm text-light-soft">Mật khẩu</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-glass border-secondary-subtle"><i class="fa-solid fa-lock text-accent"></i></span>
+                        <input type="password" class="form-control form-control-premium" id="password" name="password" placeholder="Nhập mật khẩu của bạn" required>
+                    </div>
+                </div>
+                
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-accent rounded-pill py-2">TẠO TÀI KHOẢN <i class="fa-solid fa-circle-arrow-right ms-1"></i></button>
+                </div>
+                
+                <div class="text-center font-sm">
+                    <span class="text-light-soft">Đã có tài khoản? </span>
+                    <a href="{{ url_for('login') }}" class="text-accent text-decoration-none fw-medium">Đăng nhập tại đây</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

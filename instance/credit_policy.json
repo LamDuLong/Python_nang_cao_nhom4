@@ -1,0 +1,5 @@
+{
+    "max_risk_threshold": 50.0,
+    "max_dti_limit": 45.0,
+    "base_rate": 30.0
+}

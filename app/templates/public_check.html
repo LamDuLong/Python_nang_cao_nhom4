@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-8">
+        <div class="card-premium mb-4">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-accent-soft p-3 rounded-circle me-3 text-accent animate-pulse">
+                    <i class="fa-solid fa-magnifying-glass-dollar fs-3"></i>
+                </div>
+                <div>
+                    <h2 class="mb-0 fw-bold">Công Cụ Tra Cứu Tín Dụng Công Khai</h2>
+                    <p class="text-light-soft mb-0 font-sm">Tự động ước tính khả năng duyệt vay, điểm tín dụng sơ bộ và tư vấn nhanh (Không lưu trữ dữ liệu).</p>
+                </div>
+            </div>
+            
+            <hr class="border-secondary-subtle my-4">
+            
+            <form method="POST" action="{{ url_for('public_check') }}" class="font-sm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="monthly_income" class="form-label font-xs fw-bold text-light-soft">THU NHẬP HÀNG THÁNG (TRIỆU VND)</label>
+                        <input type="number" step="0.1" class="form-control form-control-premium" id="monthly_income" name="monthly_income" placeholder="Ví dụ: 15" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="savings_balance" class="form-label font-xs fw-bold text-light-soft">SỐ DƯ TIẾT KIỆM HIỆN TẠI (TRIỆU VND)</label>
+                        <input type="number" step="0.1" class="form-control form-control-premium" id="savings_balance" name="savings_balance" placeholder="Nếu không có điền: 0" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="age" class="form-label font-xs fw-bold text-light-soft">TUỔI CỦA BẠN</label>
+                        <input type="number" class="form-control form-control-premium" id="age" name="age" min="18" max="70" placeholder="Từ 18 đến 70 tuổi" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="loan_purpose" class="form-label font-xs fw-bold text-light-soft">MỤC ĐÍCH SỬ DỤNG KHOẢN VAY</label>
+                        <select class="form-select form-select-premium form-control-premium" id="loan_purpose" name="loan_purpose" required>
+                            <option value="Consumer" selected>Tiêu dùng cá nhân</option>
+                            <option value="Home">Mua nhà / Bất động sản (Rủi ro cao)</option>
+                            <option value="Car">Mua xe ô tô</option>
+                            <option value="Business">Kinh doanh / Khởi nghiệp</option>
+                            <option value="Education">Học tập / Giáo dục</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="credit_history" class="form-label font-xs fw-bold text-light-soft">LỊCH SỬ NỢ XẤU CIC</label>
+                        <select class="form-select form-select-premium form-control-premium" id="credit_history" name="credit_history" required>
+                            <option value="1" selected>Tốt (Không có nợ xấu lịch sử)</option>
+                            <option value="0">Từng có nợ xấu (Chậm trả nhóm 2 trở lên)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="employment_status" class="form-label font-xs fw-bold text-light-soft">TÌNH TRẠNG VIỆC LÀM</label>
+                        <select class="form-select form-select-premium form-control-premium" id="employment_status" name="employment_status" required>
+                            <option value="2" selected>Đã đi làm (Hợp đồng lao động)</option>
+                            <option value="1">Làm việc tự do (Freelancer)</option>
+                            <option value="0">Thất nghiệp / Không có thu nhập ổn định</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="requested_amount" class="form-label font-xs fw-bold text-light-soft">SỐ TIỀN MUỐN VAY (TRIỆU VND)</label>
+                        <input type="number" step="1" class="form-control form-control-premium" id="requested_amount" name="requested_amount" placeholder="Ví dụ: 100" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="requested_term" class="form-label font-xs fw-bold text-light-soft">KỲ HẠN VAY MONG MUỐN (THÁNG)</label>
+                        <select class="form-select form-select-premium form-control-premium" id="requested_term" name="requested_term" required>
+                            <option value="3">3 tháng</option>
+                            <option value="6">6 tháng</option>
+                            <option value="12" selected>12 tháng</option>
+                            <option value="24">24 tháng</option>
+                            <option value="36">36 tháng</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="collapse" id="advanceOptions">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="existing_monthly_debt" class="form-label font-xs fw-bold text-light-soft">NỢ ĐANG TRẢ HÀNG THÁNG (TRIỆU VND)</label>
+                            <input type="number" step="0.1" class="form-control form-control-premium" id="existing_monthly_debt" name="existing_monthly_debt" value="0.0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="credit_utilization" class="form-label font-xs fw-bold text-light-soft">TỶ LỆ SỬ DỤNG HẠN MỨC THẺ TÍN DỤNG (%)</label>
+                            <input type="number" step="0.1" class="form-control form-control-premium" id="credit_utilization" name="credit_utilization" value="0.0" min="0" max="100">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="payment_history_score" class="form-label font-xs fw-bold text-light-soft">TỶ LỆ THANH TOÁN ĐÚNG HẠN (%)</label>
+                            <input type="number" step="0.1" class="form-control form-control-premium" id="payment_history_score" name="payment_history_score" value="100.0" min="0" max="100">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="active_loans_count" class="form-label font-xs fw-bold text-light-soft">SỐ KHOẢN VAY ĐANG HOẠT ĐỘNG</label>
+                            <input type="number" class="form-control form-control-premium" id="active_loans_count" name="active_loans_count" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <button class="btn btn-link text-accent text-decoration-none px-0" type="button" data-bs-toggle="collapse" data-bs-target="#advanceOptions">
+                        <i class="fa-solid fa-gears me-1"></i> Tùy chọn nâng cao (CIC/DTI...)
+                    </button>
+                    <div>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-secondary rounded-pill px-4 me-2">Đăng nhập</a>
+                        <button type="submit" class="btn btn-accent rounded-pill px-5 py-2">
+                            TRA CỨU NGAY <i class="fa-solid fa-magnifying-glass ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if result %}
+            <div class="card-premium border border-secondary-subtle">
+                <h4 class="text-accent mb-4"><i class="fa-solid fa-chart-simple me-2"></i> Kết Quả Đánh Giá Tín Dụng Sơ Bộ</h4>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-glass border border-secondary-subtle rounded-3 text-center h-100">
+                            <span class="text-light-soft font-xs d-block mb-1">ĐIỂM TÍN DỤNG FICO</span>
+                            <strong class="fs-3 text-white">{{ result.credit_score }}</strong>
+                            <div class="font-xs text-{{ result.health_class }} mt-1 fw-bold">{{ result.health_status }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="p-3 bg-glass border border-secondary-subtle rounded-3 text-center h-100">
+                            <span class="text-light-soft font-xs d-block mb-1">RỦI RO NỢ XẤU (ML)</span>
+                            <strong class="fs-3 text-accent">{{ result.default_probability }}%</strong>
+                            <div class="font-xs text-light-soft mt-1">Xác suất từ học máy</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 bg-glass border border-secondary-subtle rounded-3 text-center h-100">
+                            <span class="text-light-soft font-xs d-block mb-1">QUYẾT ĐỊNH KHUYẾN NGHỊ</span>
+                            {% if result.decision == 'Approved' %}
+                                <strong class="fs-4 text-success d-block my-1"><i class="fa-solid fa-circle-check me-1"></i> APPROVED</strong>
+                            {% else %}
+                                <strong class="fs-4 text-danger d-block my-1"><i class="fa-solid fa-circle-xmark me-1"></i> REJECTED</strong>
+                            {% endif %}
+                            <span class="font-xs text-light-soft">Đánh giá hệ thống DSS</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if result.decision == 'Approved' %}
+                    <div class="alert alert-success bg-glass-alert border border-success-subtle p-3 rounded-4 mb-0">
+                        <h5 class="alert-heading text-success fw-bold mb-2"><i class="fa-solid fa-coins me-1"></i> Điều kiện vay dự kiến:</h5>
+                        <p class="mb-1 text-light-soft font-sm">
+                            - Hạn mức vay tối đa được duyệt: <strong class="text-white fs-6">{{ result.approved_limit|format_vnd }}</strong>
+                        </p>
+                        <p class="mb-1 text-light-soft font-sm">
+                            - Lãi suất ưu đãi hàng năm: <strong class="text-white fs-6">{{ result.approved_interest_rate }}% / năm</strong>
+                        </p>
+                        <p class="mb-3 text-light-soft font-sm">
+                            - Kỳ hạn vay tối đa: <strong class="text-white fs-6">{{ result.approved_term }} tháng</strong>
+                        </p>
+                        <hr class="border-success-subtle my-2">
+                        <p class="mb-0 text-light-soft font-xs">
+                            * Lưu ý: Đây là đánh giá ước tính sơ bộ dựa trên mô hình học máy. Để nộp đơn vay và ký kết hợp đồng chính thức, vui lòng đăng nhập hoặc tạo tài khoản.
+                        </p>
+                    </div>
+                {% else %}
+                    <div class="alert alert-danger bg-glass-alert border border-danger-subtle p-3 rounded-4 mb-0">
+                        <h5 class="alert-heading text-danger fw-bold mb-2"><i class="fa-solid fa-triangle-exclamation me-1"></i> Khuyến nghị từ chối:</h5>
+                        <p class="mb-2 text-light-soft font-sm">
+                            Mô hình đánh giá rủi ro nợ xấu vượt mức an toàn của chính sách tín dụng. Bạn nên giảm bớt các khoản nợ cũ hoặc tăng số dư tiết kiệm để cải thiện hồ sơ.
+                        </p>
+                        <hr class="border-danger-subtle my-2">
+                        <p class="mb-0 text-light-soft font-xs">
+                            * Bạn vẫn có thể đăng ký tài khoản để được nhân viên tín dụng tư vấn tái cơ cấu hồ sơ và hướng dẫn vay vốn thủ công.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

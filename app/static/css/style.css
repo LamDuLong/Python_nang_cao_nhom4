@@ -1,0 +1,501 @@
+/* Custom Sleek Dark-Mode Red-Theme Styling for Smart Credit DSS */
+
+:root {
+    --bg-primary: #090a0f;
+    --bg-secondary: #12131a;
+    --bg-card: rgba(18, 19, 26, 0.75);
+    --border-color: rgba(255, 255, 255, 0.06);
+    --text-main: #f8fafc;
+    --text-soft: #94a3b8;
+    --accent: #e11d48; /* Cherry Red / Crimson */
+    --accent-hover: #f43f5e; /* Glowing Rose Red */
+    --accent-soft: rgba(225, 29, 72, 0.12);
+    --success: #10b981; /* Emerald Green */
+    --success-soft: rgba(16, 185, 129, 0.15);
+    --danger: #f43f5e;
+    --danger-soft: rgba(244, 63, 94, 0.15);
+    --warning: #f59e0b;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Background Glowing Blurs (Vibrant Red Theme) */
+body::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(225, 29, 72, 0.08) 0%, transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+}
+body::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    right: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.03) 0%, transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Glassmorphism Elements */
+.bg-glass {
+    background: rgba(18, 19, 26, 0.8) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.bg-glass-dark {
+    background: rgba(9, 10, 15, 0.9);
+    backdrop-filter: blur(16px);
+}
+
+.bg-glass-alert {
+    background: rgba(18, 19, 26, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+
+/* Premium Card (Sleek Glass & Subtle Red Shadows) */
+.card-premium {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: 0 15px 35px -20px rgba(0, 0, 0, 0.7);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-premium:hover {
+    transform: translateY(-6px) scale(1.005);
+    border-color: rgba(225, 29, 72, 0.3);
+    box-shadow: 0 25px 45px -15px rgba(0, 0, 0, 0.8), 0 0 25px rgba(225, 29, 72, 0.08);
+}
+
+/* UI Typography helper */
+.tracking-tight {
+    letter-spacing: -0.025em;
+}
+
+.text-accent {
+    color: var(--accent) !important;
+}
+
+.text-light-soft {
+    color: var(--text-soft);
+}
+
+.font-xs {
+    font-size: 0.75rem;
+}
+
+.font-sm {
+    font-size: 0.875rem;
+}
+
+/* Custom Buttons (Vibrant Red Gradients) */
+.btn-accent {
+    background: linear-gradient(135deg, #e11d48, #be123c);
+    color: #ffffff !important;
+    font-weight: 600;
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px rgba(225, 29, 72, 0.2);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-accent:hover {
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(225, 29, 72, 0.4), 0 0 12px rgba(225, 29, 72, 0.2);
+}
+
+.btn-outline-accent {
+    color: #f43f5e;
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-accent:hover {
+    background-color: var(--accent-soft);
+    color: #ffffff;
+    border-color: #f43f5e;
+    box-shadow: 0 0 12px rgba(225, 29, 72, 0.2);
+}
+
+/* Form Controls Custom Design */
+.form-control-premium {
+    background-color: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+    border-radius: 14px !important;
+    padding: 0.75rem 1rem !important;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.form-control-premium:focus {
+    border-color: rgba(225, 29, 72, 0.5) !important;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2) !important;
+    background-color: rgba(15, 23, 42, 0.8) !important;
+}
+
+.form-select-premium {
+    background-color: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+    border-radius: 14px !important;
+    padding: 0.75rem 2.5rem 0.75rem 1rem !important;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.form-select-premium:focus {
+    border-color: rgba(225, 29, 72, 0.5) !important;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2) !important;
+}
+
+/* Custom Badges */
+.badge-status-approved {
+    background-color: var(--success-soft);
+    color: var(--success);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    padding: 0.5rem 1.2rem;
+    border-radius: 30px;
+    font-weight: 600;
+}
+
+.badge-status-rejected {
+    background-color: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid rgba(244, 63, 94, 0.25);
+    padding: 0.5rem 1.2rem;
+    border-radius: 30px;
+    font-weight: 600;
+}
+
+.badge-status-pending {
+    background-color: rgba(245, 158, 11, 0.12);
+    color: var(--warning);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    padding: 0.5rem 1.2rem;
+    border-radius: 30px;
+    font-weight: 600;
+}
+
+/* Stat Cards */
+.card-stat {
+    border-radius: 18px;
+    border: 1px solid var(--border-color);
+    padding: 1.5rem;
+    background: rgba(30, 41, 59, 0.3);
+    transition: all 0.3s ease;
+}
+.card-stat:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(30, 41, 59, 0.4);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+/* AI Agent Advice Section (Vibrant Red-Pink Gradient Accent) */
+.ai-advice-container {
+    background: radial-gradient(circle at top right, rgba(225, 29, 72, 0.12), transparent 50%), rgba(18, 19, 26, 0.85);
+    border: 1px solid rgba(225, 29, 72, 0.25);
+    border-radius: 18px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.ai-advice-container::before {
+    content: 'AI ASSISTANT';
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: #f43f5e;
+    font-weight: 800;
+    opacity: 0.7;
+}
+
+/* Tables styling */
+.table-premium {
+    color: var(--text-main) !important;
+}
+
+.table-premium th {
+    background-color: rgba(18, 19, 26, 0.95) !important;
+    border-bottom: 2px solid var(--border-color) !important;
+    color: var(--text-soft) !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+.table-premium td {
+    border-bottom: 1px solid var(--border-color) !important;
+    vertical-align: middle;
+    background-color: transparent !important;
+}
+
+.table-premium tr:hover td {
+    background-color: rgba(255, 255, 255, 0.015) !important;
+}
+
+/* Typography styles */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
+
+/* Main wrapper layout */
+.main-wrapper {
+    flex-grow: 1;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* ==========================================
+   Light Theme Style Overrides (Tính năng mới)
+   ========================================== */
+body.light-theme {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --border-color: rgba(0, 0, 0, 0.08);
+    --text-main: #0f172a;
+    --text-soft: #64748b;
+    --accent: #dc2626;
+    --accent-hover: #ef4444;
+    --accent-soft: rgba(220, 38, 38, 0.06);
+    --bg-glass: rgba(255, 255, 255, 0.85);
+}
+
+body.light-theme::before {
+    background: radial-gradient(circle, rgba(220, 38, 38, 0.02) 0%, transparent 70%);
+}
+body.light-theme::after {
+    background: radial-gradient(circle, rgba(220, 38, 38, 0.01) 0%, transparent 70%);
+}
+
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme h4,
+body.light-theme h5,
+body.light-theme h6 {
+    color: #0f172a;
+}
+
+body.light-theme .text-white {
+    color: #0f172a !important;
+}
+
+body.light-theme .card-premium {
+    box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.06);
+}
+
+body.light-theme .card-premium:hover {
+    border-color: rgba(220, 38, 38, 0.25);
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08), 0 0 25px rgba(220, 38, 38, 0.04);
+}
+
+body.light-theme .navbar {
+    background-color: rgba(255, 255, 255, 0.85) !important;
+    border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.light-theme .navbar .navbar-brand,
+body.light-theme .navbar .nav-link,
+body.light-theme .navbar .text-white {
+    color: #334155 !important;
+}
+
+body.light-theme .navbar .nav-link:hover {
+    color: var(--accent) !important;
+}
+
+body.light-theme .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+body.light-theme .form-control-premium,
+body.light-theme .form-select-premium {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: rgba(0, 0, 0, 0.12) !important;
+}
+
+body.light-theme .form-control-premium:focus,
+body.light-theme .form-select-premium:focus {
+    background-color: #ffffff !important;
+    border-color: var(--accent) !important;
+}
+
+body.light-theme .bg-glass-dark {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light-theme .bg-glass-alert {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light-theme .ai-advice-container {
+    background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.06), transparent 50%), #ffffff;
+    border-color: rgba(220, 38, 38, 0.2);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+}
+
+body.light-theme .table-dark {
+    --bs-table-bg: transparent;
+    --bs-table-color: #0f172a;
+    border-color: rgba(0, 0, 0, 0.06);
+}
+
+body.light-theme .table-premium th {
+    background-color: #f1f5f9 !important;
+    border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+    color: #475569 !important;
+}
+
+body.light-theme .table-premium td {
+    border-bottom-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+body.light-theme .table-premium tr:hover td {
+    background-color: rgba(0, 0, 0, 0.01) !important;
+}
+
+body.light-theme .modal-content {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light-theme .modal-content .text-white,
+body.light-theme .modal-content h5,
+body.light-theme .modal-content p,
+body.light-theme .modal-content label {
+    color: #0f172a !important;
+}
+
+body.light-theme .modal-content .btn-close {
+    filter: invert(1);
+}
+
+body.light-theme ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+body.light-theme ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+body.light-theme .stat-icon.bg-glass {
+    background: rgba(0, 0, 0, 0.03) !important;
+}
+
+/* Ngăn chặn các liên kết và nút trên Navbar bị xuống dòng */
+.navbar .nav-link,
+.navbar .navbar-brand,
+.navbar .btn {
+    white-space: nowrap !important;
+}
+
+/* Tối ưu hóa hiển thị cho tab nâng cấp mới */
+.nav-tabs .nav-link {
+    border: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+.nav-tabs .nav-link.active {
+    background-color: transparent !important;
+    border-bottom-color: var(--accent) !important;
+    color: var(--accent) !important;
+}
+
+/* Chat container styles */
+.chat-history-container {
+    scrollbar-width: thin;
+}
+.chat-history-container::-webkit-scrollbar {
+    width: 6px;
+}
+.chat-history-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+/* Responsive Mobile optimization (Tính năng 3) */
+@media (max-width: 768px) {
+    .card-premium {
+        padding: 1.25rem !important;
+        border-radius: 16px !important;
+    }
+    h2, .fs-2 {
+        font-size: 1.5rem !important;
+    }
+    h3, .fs-3 {
+        font-size: 1.25rem !important;
+    }
+    h4, .fs-4 {
+        font-size: 1.1rem !important;
+    }
+    /* Đảm bảo form chia cột stack dọc trên màn hình nhỏ */
+    .row > .col-md-6,
+    .row > .col-md-4,
+    .row > .col-sm-6 {
+        width: 100% !important;
+        margin-bottom: 0.75rem;
+    }
+    .table-responsive {
+        border-radius: 12px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+

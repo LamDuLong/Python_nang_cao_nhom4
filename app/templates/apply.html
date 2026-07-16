@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card-premium">
+            <div class="d-flex align-items-center mb-4">
+                <div class="bg-accent-soft p-3 rounded-circle me-3 text-accent">
+                    <i class="fa-solid fa-file-signature fs-3"></i>
+                </div>
+                <div>
+                    <h2 class="mb-0 fw-bold">Nộp Hồ Sơ Đăng Ký Vay</h2>
+                    <p class="text-light-soft mb-0 font-sm">Hệ thống DSS sẽ tính toán rủi ro và ra quyết định phê duyệt ngay lập tức (15 chỉ số tài chính)</p>
+                </div>
+            </div>
+            
+            <hr class="border-secondary-subtle my-4">
+            
+            <form action="{{ url_for('apply') }}" method="POST" enctype="multipart/form-data">
+                
+                <h5 class="text-accent mb-3"><i class="fa-solid fa-user-tie me-2"></i> 1. Thông Tin Cá Nhân & Cơ Bản</h5>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="full_name" class="form-label font-sm text-light-soft">Họ và tên khách hàng</label>
+                        <input type="text" class="form-control form-control-premium" id="full_name" name="full_name" 
+                               value="{{ profile.full_name if profile else '' }}" placeholder="Nhập đầy đủ họ tên" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="age" class="form-label font-sm text-light-soft">Tuổi</label>
+                        <input type="number" class="form-control form-control-premium" id="age" name="age" 
+                               value="{{ profile.age if profile else '' }}" min="18" max="70" placeholder="Từ 18 đến 70 tuổi" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="education_level" class="form-label font-sm text-light-soft">Trình độ học vấn</label>
+                        <select class="form-select form-select-premium form-control-premium" id="education_level" name="education_level" required>
+                            <option value="1" {% if profile and profile.education_level == 1 %}selected{% endif %}>Đại học (Cử nhân/Kỹ sư)</option>
+                            <option value="2" {% if profile and profile.education_level == 2 %}selected{% endif %}>Sau Đại học (Thạc sĩ/Tiến sĩ)</option>
+                            <option value="0" {% if profile and profile.education_level == 0 %}selected{% endif %}>Trung học phổ thông / Cao đẳng</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="number_of_dependents" class="form-label font-sm text-light-soft">Số người phụ thuộc (Người nhận trợ cấp)</label>
+                        <input type="number" class="form-control form-control-premium" id="number_of_dependents" name="number_of_dependents" 
+                               value="{{ profile.number_of_dependents if profile else 0 }}" min="0" max="10" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="employment_status" class="form-label font-sm text-light-soft">Tình trạng việc làm</label>
+                        <select class="form-select form-select-premium form-control-premium" id="employment_status" name="employment_status" required>
+                            <option value="2" {% if profile and profile.employment_status == 2 %}selected{% endif %}>Đã đi làm (Hợp đồng lao động)</option>
+                            <option value="1" {% if profile and profile.employment_status == 1 %}selected{% endif %}>Làm việc tự do (Freelancer)</option>
+                            <option value="0" {% if profile and profile.employment_status == 0 %}selected{% endif %}>Thất nghiệp / Không có thu nhập ổn định</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="housing_status" class="form-label font-sm text-light-soft">Trạng thái nhà ở</label>
+                        <select class="form-select form-select-premium form-control-premium" id="housing_status" name="housing_status" required>
+                            <option value="1" {% if profile and profile.housing_status == 1 %}selected{% endif %}>Sở hữu riêng (Đã có sổ đỏ/sổ hồng)</option>
+                            <option value="2" {% if profile and profile.housing_status == 2 %}selected{% endif %}>Đang trả góp mua nhà (Có thế chấp)</option>
+                            <option value="0" {% if profile and profile.housing_status == 0 %}selected{% endif %}>Thuê nhà / Ở chung với gia đình</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h5 class="text-accent mt-4 mb-3"><i class="fa-solid fa-scale-balanced me-2"></i> 2. Chỉ Số Tài Chính & Lịch Sử Tín Dụng</h5>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="monthly_income" class="form-label font-sm text-light-soft">Thu nhập ròng hàng tháng (Triệu VND)</label>
+                        <input type="number" step="0.1" class="form-control form-control-premium" id="monthly_income" name="monthly_income" 
+                               value="{{ profile.monthly_income if profile else '' }}" placeholder="Ví dụ: 15" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="savings_balance" class="form-label font-sm text-light-soft">Số dư tích lũy / Tiết kiệm hiện tại (Triệu VND)</label>
+                        <input type="number" step="0.1" class="form-control form-control-premium" id="savings_balance" name="savings_balance" 
+                               value="{{ profile.savings_balance if profile else '' }}" placeholder="Nếu không có điền: 0" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="existing_monthly_debt" class="form-label font-sm text-light-soft">Tổng khoản nợ đang trả hàng tháng (Triệu VND)</label>
+                        <input type="number" step="0.1" class="form-control form-control-premium" id="existing_monthly_debt" name="existing_monthly_debt" 
+                               value="{{ profile.existing_monthly_debt if profile else 0.0 }}" placeholder="Nếu không có điền: 0" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="credit_utilization" class="form-label font-sm text-light-soft">Tỷ lệ sử dụng hạn mức thẻ tín dụng hiện tại (%)</label>
+                        <input type="number" step="0.1" class="form-control form-control-premium" id="credit_utilization" name="credit_utilization" 
+                               value="{{ profile.credit_utilization if profile else 0.0 }}" min="0" max="100" placeholder="Ví dụ: 35" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="credit_history" class="form-label font-sm text-light-soft">Lịch sử nợ xấu CIC</label>
+                        <select class="form-select form-select-premium form-control-premium" id="credit_history" name="credit_history" required>
+                            <option value="1" {% if profile and profile.credit_history == 1 %}selected{% endif %}>Tốt (Không có nợ xấu trên hệ thống CIC)</option>
+                            <option value="0" {% if profile and profile.credit_history == 0 %}selected{% endif %}>Từng có nợ xấu (Chậm thanh toán nhóm 2 trở lên)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="payment_history_score" class="form-label font-sm text-light-soft">Tỷ lệ thanh toán đúng hạn trong quá khứ (%)</label>
+                        <input type="number" step="0.1" class="form-control form-control-premium" id="payment_history_score" name="payment_history_score" 
+                               value="{{ profile.payment_history_score if profile else 100.0 }}" min="0" max="100" placeholder="Ví dụ: 98" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="active_loans_count" class="form-label font-sm text-light-soft">Số lượng khoản vay đang hoạt động (Tất cả ngân hàng)</label>
+                        <input type="number" class="form-control form-control-premium" id="active_loans_count" name="active_loans_count" 
+                               value="{{ profile.active_loans_count if profile else 0 }}" min="0" max="20" required>
+                    </div>
+                </div>
+                
+                <h5 class="text-accent mt-4 mb-3"><i class="fa-solid fa-hand-holding-dollar me-2"></i> 3. Chi Tiết Khoản Vay Yêu Cầu</h5>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="requested_amount" class="form-label font-sm text-light-soft">Số tiền đề xuất vay (Triệu VND)</label>
+                        <input type="number" step="1" class="form-control form-control-premium" id="requested_amount" name="requested_amount" placeholder="Ví dụ: 50" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="requested_term" class="form-label font-sm text-light-soft">Kỳ hạn mong muốn (Tháng)</label>
+                        <select class="form-select form-select-premium form-control-premium" id="requested_term" name="requested_term" required>
+                            <option value="3">3 tháng</option>
+                            <option value="6">6 tháng</option>
+                            <option value="12" selected>12 tháng</option>
+                            <option value="24">24 tháng</option>
+                            <option value="36">36 tháng</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="loan_purpose" class="form-label font-sm text-light-soft">Mục đích sử dụng khoản vay</label>
+                        <select class="form-select form-select-premium form-control-premium" id="loan_purpose" name="loan_purpose" required>
+                            <option value="Consumer" selected>Tiêu dùng cá nhân</option>
+                            <option value="Home">Mua nhà / Bất động sản (Phân tích rủi ro cao)</option>
+                            <option value="Car">Mua xe ô tô</option>
+                            <option value="Business">Kinh doanh / Khởi nghiệp</option>
+                            <option value="Education">Học tập / Giáo dục</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <h5 class="text-accent mt-4 mb-3"><i class="fa-solid fa-folder-open me-2"></i> 4. Đính Kèm Hồ Sơ Tài Liệu Minh Chứng (Định dạng ảnh/PDF)</h5>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="cccd_file" class="form-label font-sm text-light-soft">Ảnh CCCD / Hộ chiếu (Tùy chọn)</label>
+                        <input type="file" class="form-control form-control-premium" id="cccd_file" name="cccd_file" accept="image/*,application/pdf">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="income_file" class="form-label font-sm text-light-soft">Sao kê lương / Hợp đồng lao động (Tùy chọn)</label>
+                        <input type="file" class="form-control form-control-premium" id="income_file" name="income_file" accept="image/*,application/pdf">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="savings_file" class="form-label font-sm text-light-soft">Sổ tiết kiệm / Minh chứng tài sản (Tùy chọn)</label>
+                        <input type="file" class="form-control form-control-premium" id="savings_file" name="savings_file" accept="image/*,application/pdf">
+                    </div>
+                </div>
+                
+                <hr class="border-secondary-subtle my-4">
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-accent rounded-pill px-5 py-2">
+                        GỬI HỒ SƠ & THẨM ĐỊNH <i class="fa-solid fa-calculator ms-1"></i>
+                    </button>
+                </div>
+                
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

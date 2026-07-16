@@ -1,0 +1,15 @@
+Flask
+Flask-SQLAlchemy
+Flask-Mail
+pymysql
+cryptography
+scikit-learn
+pandas
+numpy
+google-generativeai
+flask-socketio
+reportlab
+matplotlib
+seaborn
+psycopg2-binary
+
